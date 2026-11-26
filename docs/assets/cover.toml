@@ -1,0 +1,22 @@
+name        = "cred-spray"
+description = "Bounded, protocol-aware credential spraying"
+
+[panel]
+kind   = "flow"
+status = ["ok explicit outcomes recorded"]
+
+[panel.input]
+label = "Targets + credentials"
+note  = "bounded input"
+chips = ["host:port:service", "NT hash"]
+tone  = "steel-ink"
+
+[panel.tool]
+label = "cred-spray"
+note  = "sequential per endpoint"
+
+[panel.output]
+label = "Outcomes"
+note  = "ordered · structured"
+chips = ["JSON", "explicit status"]
+tone  = "mint"

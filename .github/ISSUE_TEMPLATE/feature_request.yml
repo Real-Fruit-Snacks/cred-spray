@@ -1,0 +1,31 @@
+name: Feature request
+description: Suggest a cred-spray improvement
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem or operator gap
+      description: Describe the authorized-testing workflow and what currently requires unnecessary manual work
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed behavior
+      description: Include CLI syntax, output, failure behavior, and backward-compatibility impact
+    validations:
+      required: true
+  - type: textarea
+    id: safety
+    attributes:
+      label: Safety and verification
+      description: Explain effects on dry-run isolation, failure budgets, credential redaction, result statuses, and test fixtures
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+    validations:
+      required: false

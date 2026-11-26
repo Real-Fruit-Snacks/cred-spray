@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cred-spray: bounded, protocol-aware credential spraying</title>
+<meta name="description" content="Bounded, protocol-aware credential spraying for authorized security testing">
+<link rel="canonical" href="https://real-fruit-snacks.github.io/cred-spray/">
+<meta property="og:title" content="cred-spray">
+<meta property="og:description" content="Bounded, protocol-aware credential spraying for authorized security testing">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://real-fruit-snacks.github.io/cred-spray/">
+<meta property="og:image" content="https://real-fruit-snacks.github.io/cred-spray/assets/social-dark.png">
+<meta property="og:image:width" content="1280">
+<meta property="og:image:height" content="640">
+<meta property="og:image:alt" content="cred-spray: targets and credentials flow through bounded execution into structured outcomes">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="favicon.ico" sizes="32x32">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#050507">
+<link rel="preload" href="fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
+<script>
+    (function (d) {
+        try {
+            var t = localStorage.getItem('rfs-theme');
+            if (t === 'light' || t === 'dayshift') d.dataset.theme = 'light';
+        } catch (e) {}
+        if (window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('js-run');
+    })(document.documentElement);
+</script>
+<link rel="stylesheet" href="rfs.css">
+<link rel="stylesheet" href="rfs-components.css">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body class="rfs-shell is-sweep">
+<a class="rfs-skip" href="#quickstart">Skip to the quick start</a>
+
+<header class="rfs-shell-header top">
+    <div class="wrap top-inner">
+        <a class="brand" href="https://real-fruit-snacks.github.io/">
+            <img class="brand-tile" src="icon.svg" alt="" width="28" height="28">
+            <span class="brand-text">CRED_SPRAY</span>
+        </a>
+        <nav class="top-nav" aria-label="Links">
+            <a href="#what">What's in it</a>
+            <a href="#backends">Backends</a>
+            <a href="#tested">Tested on</a>
+            <a href="#issues">Known issues</a>
+            <a href="https://github.com/Real-Fruit-Snacks/cred-spray">GitHub</a>
+        </nav>
+        <button class="theme-btn" type="button" id="theme" aria-pressed="false" aria-label="Switch to LX 512 light theme">
+            <span class="theme-dot" aria-hidden="true"></span>
+            <span class="t-dark">LX 263 DARK</span>
+            <span class="t-light">LX 512 LIGHT</span>
+        </button>
+    </div>
+</header>
+
+<div class="rfs-scroll-region page-scroll" id="page-scroll">
+<main class="wrap stack">
+<section class="card first" aria-labelledby="top-h">
+    <p class="runhead"><b>cred-spray 1.0.0</b><span>Python 3.10+</span><span>Local + external backends</span><span>MIT</span></p>
+    <div class="hero">
+        <div>
+            <h1 class="title" id="top-h">cred-spray</h1>
+            <p class="lead">Bounded, protocol-aware credential spraying</p>
+            <p class="sub">Map credentials to explicit service endpoints, keep attempts sequential per endpoint, and preserve the difference between rejected credentials, connection errors, timeouts, lockouts, and unauthenticated access. For authorized security testing with explicit written permission only.</p>
+            <ol class="ck steps" id="errand-ck" aria-label="Quick start, from plan to structured results">
+                <li id="quickstart" data-state="todo"><span class="box" aria-hidden="true"></span><span class="ch">Inspect</span><span class="ld" aria-hidden="true"></span><span class="rs">No network</span>
+                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds">Copy</button></div>
+                    <p class="why">Dry-run does not scan, discover domains, authenticate, or open network connections. Use an explicit service or inspect local Nmap XML with <code>-n</code>.</p></div></li>
+                <li data-step="2" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Bound</span><span class="ld" aria-hidden="true"></span><span class="rs">Explicit limits</span>
+                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 --fail-limit 3 --stop-on-success</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 --fail-limit 3 --stop-on-success">Copy</button></div></div>
+                    <p class="why">Endpoints may run concurrently; credentials stay sequential on each endpoint. Failure budgets are not an account-lockout prevention guarantee, and in-flight attempts may finish.</p></li>
+                <li data-step="3" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Report</span><span class="ld" aria-hidden="true"></span><span class="rs">Schema 1</span>
+                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 -o results.json --mask-creds</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 -o results.json --mask-creds">Copy</button></div></div>
+                    <p class="why">Atomic JSON output keeps explicit statuses and attempted state. Masking redacts complete passwords and NT hashes; target and username metadata can still be sensitive.</p></li>
+            </ol>
+            <p class="closeout">One bounded plan, explicit outcome records</p>
+        </div>
+
+        <figure class="display" aria-labelledby="session-cap">
+            <div class="screenbox">
+                <p class="bar" aria-hidden="true"><b>Illustrative dry-run</b><span>no network</span></p>
+<pre class="screen" id="screen" tabindex="0" aria-label="An illustrative cred-spray dry-run with two endpoints and six planned attempts"><code><span class="ln"><span class="p">$</span> <span class="t">cred-spray -t dc01.lab:445:smb -t dc01.lab:389:ldap -C credentials.txt --no-scan --dry-run --mask-creds</span></span>
+<span class="ln o">[i] cred-spray 1.0.0 — authorized credential testing only</span>
+<span class="ln i">[i] DRY RUN — no network connections will be made</span>
+<span class="ln o">     Planned attempts: passwords and NT hashes masked</span>
+<span class="ln" data-step="2"><span class="s">[i]</span> 2 endpoint(s), 3 credential(s), 6 attempt(s)</span>
+<span class="ln" data-step="3"><span class="s">[ok]</span> plan inspected; no authentication attempted</span>
+
+<span class="ln"><span class="p">$</span> <span class="t">cred-spray --version</span></span>
+<span class="ln o">cred-spray, version 1.0.0</span>
+<span class="ln end"><span class="p">$</span> <span class="cursor"></span></span></code></pre>
+            </div>
+            <figcaption id="session-cap">
+                <p class="cap">This is an illustrative plan, not output captured from a live domain. The terminal table is abbreviated for readability. Dry-run is the only mode that guarantees no network connections.</p>
+                <button class="replay" type="button" data-replay="screen" hidden>Replay</button>
+            </figcaption>
+        </figure>
+    </div>
+</section>
+
+<section class="card ref" id="what" aria-labelledby="what-h">
+    <h2 id="what-h">What's in it</h2>
+    <p class="intro">The control boundary is explicit: define targets, inspect the plan, bound execution, and preserve structured outcomes. Read the <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/USAGE.md">operator guide</a> before a live run.</p>
+    <div class="cols">
+        <ul class="ck spec">
+            <li><span class="ch">Offline planning</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--dry-run</code></span>
+                <p class="why">Explicit endpoints and local Nmap XML support planning without replacement scans. The dry-run path does not invoke discovery or authentication.</p></li>
+            <li><span class="ch">Bounded execution</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--max-attempts</code></span>
+                <p class="why">Reject oversized plans, delay attempts, skip repeatedly timing-out endpoints, stop an endpoint after success, and cap recognized authentication rejections.</p></li>
+            <li><span class="ch">Credential fidelity</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>-C</code></span>
+                <p class="why">Password whitespace is preserved. NT hashes require an explicit prefix and retain their type in JSON instead of becoming ordinary passwords.</p></li>
+            <li><span class="ch">RFS terminal output</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>NO_COLOR</code></span>
+                <p class="why">Steel, Beacon Orange, Mint, Amber, and Signal Crimson follow the RFS terminal standard. Bracketed statuses remain meaningful without color or a TTY.</p></li>
+        </ul>
+        <ul class="ck spec">
+            <li><span class="ch">Explicit outcomes</span><span class="ld" aria-hidden="true"></span><span class="rs">7 statuses</span>
+                <p class="why"><code>SUCCESS</code>, <code>FAILURE</code>, <code>ERROR</code>, <code>TIMEOUT</code>, <code>SKIPPED</code>, <code>LOCKED</code>, and <code>OPEN</code> remain distinct in terminal and JSON output.</p></li>
+            <li><span class="ch">Secret-aware reports</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--mask-creds</code></span>
+                <p class="why">Passwords and NT hashes are completely redacted in masked reports and always redacted in debug diagnostics. Connect commands are suppressed while masked.</p></li>
+            <li><span class="ch">Proof and next steps</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--verify</code></span>
+                <p class="why">Request read-only proof after authentication where implemented. <code>--commands</code> emits shell-quoted connection commands for supported hits.</p></li>
+            <li><span class="ch">No silent tool installs</span><span class="ld" aria-hidden="true"></span><span class="rs">Prerequisites</span>
+                <p class="why">Nmap, NetExec, FreeRDP, ipmitool, and evil-winrm remain separate system tools. Python packaging does not claim to install them.</p></li>
+        </ul>
+    </div>
+</section>
+
+<section class="card ref" id="backends" aria-labelledby="backends-h">
+    <h2 id="backends-h">Backends</h2>
+    <p class="intro">Impacket, Paramiko, pywinrm, ldap3, and the other Python libraries are the core value. External backends are explicit rather than disguised as native protocol support. See the full <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/PROTOCOLS.md">protocol matrix</a>.</p>
+    <div class="cols">
+        <ul class="ck spec">
+            <li><span class="ch">Python libraries</span><span class="ld" aria-hidden="true"></span><span class="rs">Default</span>
+                <p class="why">SMB, MSSQL, LDAP, Kerberos, SSH, WinRM, mail protocols, HTTP, databases, MQTT, SNMP, VNC, and other modules use Python implementations.</p></li>
+            <li><span class="ch">NetExec</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--nxc</code></span>
+                <p class="why">Swap supported FTP, LDAP, MSSQL, RDP, SMB, SSH, VNC, WinRM, and WMI modules to NetExec. WMI and automatic domain discovery also require it.</p></li>
+        </ul>
+        <ul class="ck spec">
+            <li><span class="ch">FreeRDP and ipmitool</span><span class="ld" aria-hidden="true"></span><span class="rs">External</span>
+                <p class="why">RDP prefers FreeRDP and falls back to NetExec. IPMI invokes ipmitool with the selected target port. Neither executable is installed by the Python package.</p></li>
+            <li><span class="ch">WinRM hash selection</span><span class="ld" aria-hidden="true"></span><span class="rs">Actionable</span>
+                <p class="why">Native pywinrm rejects NT hashes with a clear error. Select NetExec or the explicit evil-winrm module for hash-based WinRM testing.</p></li>
+        </ul>
+    </div>
+</section>
+
+<section class="card ref" id="tested" aria-labelledby="tested-h">
+    <h2 id="tested-h">Tested on</h2>
+    <p class="intro">The suite uses mocks and local fixtures. That distinction matters: regression tests cannot prove domain policy behavior or third-party service compatibility.</p>
+    <div class="cols">
+        <ul class="ck" aria-label="Checks run">
+            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Windows regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">49 passed</span>
+                <p class="why">Python 3.12 tests cover target and credential parsing, endpoint planning, dry-run isolation, failure budgets, output masking, JSON schema behavior, command quoting, local HTTP behavior, and protocol outcomes.</p></li>
+            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Python quality gates</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
+                <p class="why">Ruff lint and formatting checks passed, with the full test suite run under warnings-as-errors. CI runs Windows and Ubuntu checks on Python 3.10 and 3.12.</p></li>
+            <li data-state="done" id="docs-check"><span class="box" aria-hidden="true"></span><span class="ch">Documentation browser checks</span><span class="ld" aria-hidden="true"></span><span class="rs">50 passed</span>
+                <p class="why" id="docs-check-detail">Chromium checks covered 375, 768, 1024, and 1440 pixel layouts, dark and light themes, navigation, clipboard controls, replay, keyboard focus, and theme synchronization. No console errors, page errors, failed requests, or HTTP errors were observed.</p></li>
+        </ul>
+        <ul class="ck" aria-label="Verification gaps">
+            <li data-state="open"><span class="box" aria-hidden="true"></span><span class="ch">Live authentication</span><span class="ld" aria-hidden="true"></span><span class="rs">Not run</span>
+                <p class="why">No live credential spray, domain controller, or representative service fleet was tested. No version-wide protocol compatibility claim is made.</p></li>
+            <li data-state="open"><span class="box" aria-hidden="true"></span><span class="ch">Cassandra on tested host</span><span class="ld" aria-hidden="true"></span><span class="rs">Unavailable</span>
+                <p class="why">The installed driver has no usable event-loop backend in the tested Windows Python 3.12 environment. Registry discovery reports the module unavailable rather than crashing.</p></li>
+        </ul>
+    </div>
+</section>
+
+<section class="card ref limits" id="issues" aria-labelledby="issues-h">
+    <h2 id="issues-h">Known issues</h2>
+    <ul class="plain">
+        <li>Failure budgets count recognized authentication rejections only. They do not read domain policy or guarantee account-lockout prevention, and in-flight attempts may finish.</li>
+        <li>SSH host keys are not verified unless <code>--ssh-known-hosts</code> is supplied. FreeRDP authentication-only checks ignore certificate validation.</li>
+        <li>SNMP no-response behavior is a <code>TIMEOUT</code>, not proof that a community or identity was rejected.</li>
+        <li>Backend timeout enforcement and lockout message classification vary. Validate behavior in a dedicated lab before using these controls in production.</li>
+        <li>Reports and Nmap cache files can contain sensitive target, username, service, and credential metadata. Masking does not make an engagement report public-safe.</li>
+        <li>The <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/USAGE.md#known-limitations">operator guide</a> records additional platform and integration boundaries.</li>
+    </ul>
+</section>
+</main>
+
+<footer class="wrap foot">
+    <p>MIT. For authorized security testing with explicit written permission only.</p>
+    <p><a href="https://github.com/Real-Fruit-Snacks/cred-spray">Source</a> · <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/SECURITY.md">Security</a> · <a href="https://real-fruit-snacks.github.io/">RFS</a></p>
+</footer>
+</div>
+
+<div id="rfs-toast" class="rfs-toast is-ok" popover="manual" role="status" aria-live="polite"></div>
+<script src="script.js"></script>
+</body>
+</html>

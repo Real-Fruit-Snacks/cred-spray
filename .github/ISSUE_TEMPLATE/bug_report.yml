@@ -1,0 +1,75 @@
+name: Bug report
+description: Report reproducible cred-spray behavior
+labels: ["bug"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Use synthetic credentials and lab targets. Remove passwords, NT hashes, tokens, customer hostnames, and sensitive report data. Do not disclose an unresolved security vulnerability here; use a private GitHub Security Advisory instead.
+  - type: input
+    id: version
+    attributes:
+      label: cred-spray version
+      description: Output of `cred-spray --version`, or the commit hash
+      placeholder: cred-spray, version 1.0.0
+    validations:
+      required: true
+  - type: input
+    id: environment
+    attributes:
+      label: Environment
+      description: Operating system, Python version, and relevant backend versions
+      placeholder: Windows 11, Python 3.12, NetExec 1.5.x
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Component
+      options:
+        - CLI or input parsing
+        - Planning or spray engine
+        - Dry-run isolation
+        - Output or JSON
+        - Python protocol module
+        - NetExec backend
+        - FreeRDP backend
+        - ipmitool backend
+        - evil-winrm backend
+        - Documentation or project page
+        - Packaging or CI
+        - Other
+    validations:
+      required: true
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Reproduction steps
+      description: Use sanitized commands and the smallest fixture that demonstrates the issue
+      placeholder: |
+        1. Install with `pipx install .`
+        2. Run `cred-spray -t lab-host:445:smb -u synthetic-user -p synthetic-password --no-scan --dry-run`
+        3. Observe the result
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+    validations:
+      required: true
+  - type: textarea
+    id: actual
+    attributes:
+      label: Actual behavior
+      description: Include sanitized output and state whether this came from a mock, local fixture, or authorized live lab
+      render: shell
+    validations:
+      required: true
+  - type: checkboxes
+    id: redaction
+    attributes:
+      label: Disclosure check
+      options:
+        - label: I removed real credentials, hashes, tokens, and sensitive target data
+          required: true
