@@ -1,7 +1,17 @@
 """Apache Cassandra password authentication."""
 
-from cassandra.auth import PlainTextAuthProvider
-from cassandra.cluster import Cluster, NoHostAvailable
+import warnings
+
+# The driver probes its legacy asyncore backend on Python 3.10/3.11. Keep that
+# third-party deprecation from breaking CLI discovery when warnings are errors.
+with warnings.catch_warnings():
+    warnings.filterwarnings(
+        "ignore",
+        message=r"The asyncore module is deprecated.*",
+        category=DeprecationWarning,
+    )
+    from cassandra.auth import PlainTextAuthProvider
+    from cassandra.cluster import Cluster, NoHostAvailable
 
 from cred_spray.core.errors import AuthenticationNotRequiredError, UnsupportedCredentialError
 from cred_spray.core.models import Credential, Target
