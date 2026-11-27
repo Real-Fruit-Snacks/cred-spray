@@ -1,0 +1,33 @@
+name: links
+
+# Links in the README, the docs, and the project page. Monthly too, because external pages
+# they point at can move without this repository changing.
+on:
+  push:
+    branches: [main]
+    paths: ['**.md', 'docs/**.html', '.github/workflows/links.yml']
+  schedule:
+    - cron: '23 6 4 * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  lychee:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: lycheeverse/lychee-action@v2
+        with:
+          args: >-
+            --no-progress --max-retries 4 --retry-wait-time 10 --timeout 30
+            --accept 200,206,429
+            --exclude '^https://github\.com/Real-Fruit-Snacks/cred-spray/(issues/new|security/advisories/new)'
+            --exclude '\.lab\b'
+            --remap '^https://github\.com/Real-Fruit-Snacks/cred-spray/blob/main/([^#]+)(#.*)?$ file://${{ github.workspace }}/$1'
+            README.md CHANGELOG.md CONTRIBUTING.md SECURITY.md 'docs/*.md' 'docs/*.html'
+          fail: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}

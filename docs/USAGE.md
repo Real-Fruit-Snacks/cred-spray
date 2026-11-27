@@ -16,7 +16,18 @@ cred-spray --list-modules
 
 For development, use `python -m pip install -e ".[dev]"`. Python dependencies are declared in `pyproject.toml`; `requirements.txt` mirrors the runtime set for environments that require it.
 
-Nmap, NetExec (`nxc`), FreeRDP (`xfreerdp3` or `xfreerdp`), ipmitool, and evil-winrm are separate system prerequisites for their respective backends. They are not installed automatically.
+Nmap (live discovery), NetExec (`nxc`, for `--nxc`, WMI, automatic domain discovery, and RDP fallback), FreeRDP (`xfreerdp3` or `xfreerdp`, preferred RDP backend), ipmitool (IPMI), and evil-winrm (explicit `evil-winrm` module) are separate system prerequisites, not dependencies silently installed by `pipx` or pwn-shop.
+
+## Common commands
+
+| Command | Does |
+|---|---|
+| `cred-spray --list-modules` | List available modules and default ports without scanning |
+| `cred-spray -t dc01.lab:445:smb -u alice -p 'LabPassword123' --no-scan --dry-run` | Inspect one explicit endpoint without network activity |
+| `cred-spray -n scan.xml -C credentials.txt --max-attempts 20` | Build a bounded plan from local Nmap XML |
+| `cred-spray -t 10.0.0.0/24 -C credentials.txt --fail-limit 3` | Discover services with Nmap and bound rejected credentials |
+| `cred-spray -t dc01.lab -C credentials.txt --nxc` | Select NetExec backends where supported |
+| `cred-spray -n scan.xml -C credentials.txt -o results.json --mask-creds` | Write schema-versioned JSON with secrets redacted |
 
 ## 1. Define targets
 
@@ -169,3 +180,23 @@ By default, report secrets are not masked. Use `--mask-creds` for screensharing 
 - Timeouts are best-effort across libraries and subprocesses. Endpoint concurrency means a global failure budget cannot retract attempts already in flight.
 - Lockout text classification is backend-dependent and may be incomplete or inaccurate. Validate behavior in a dedicated lab and follow the target domain's policy.
 - Automatic domain discovery and external tools have their own network behavior and output semantics. Dry-run is the only mode that guarantees no network connections.
+
+## Tested on
+
+- Windows · Python `3.12` · 49 tests passed with warnings treated as errors
+- Ruff lint and formatting checks passed
+- Protocol tests use mocks and local fixtures; no live credential spray or domain compatibility test has been performed
+- Documentation browser results are recorded after each documentation release check
+
+## Development
+
+```bash
+python -m pip install -e ".[dev]"
+python -m pytest -q -W error
+python -m ruff check .
+python -m ruff format --check .
+python -m build
+python scripts/check_docs.py
+```
+
+See [CONTRIBUTING.md](../CONTRIBUTING.md) for test fixtures, artwork verification, and pull request requirements.

@@ -4,10 +4,10 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>cred-spray: bounded, protocol-aware credential spraying</title>
-<meta name="description" content="Bounded, protocol-aware credential spraying for authorized security testing">
+<meta name="description" content="Bounded, protocol-aware credential spraying">
 <link rel="canonical" href="https://real-fruit-snacks.github.io/cred-spray/">
 <meta property="og:title" content="cred-spray">
-<meta property="og:description" content="Bounded, protocol-aware credential spraying for authorized security testing">
+<meta property="og:description" content="Bounded, protocol-aware credential spraying">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://real-fruit-snacks.github.io/cred-spray/">
 <meta property="og:image" content="https://real-fruit-snacks.github.io/cred-spray/assets/social-dark.png">
@@ -43,7 +43,7 @@
     <div class="wrap top-inner">
         <a class="brand" href="https://real-fruit-snacks.github.io/">
             <img class="brand-tile" src="icon.svg" alt="" width="28" height="28">
-            <span class="brand-text">CRED_SPRAY</span>
+            <span class="brand-text">CRED-SPRAY</span>
         </a>
         <nav class="top-nav" aria-label="Links">
             <a href="#what">What's in it</a>
@@ -70,9 +70,9 @@
             <p class="lead">Bounded, protocol-aware credential spraying</p>
             <p class="sub">Map credentials to explicit service endpoints, keep attempts sequential per endpoint, and preserve the difference between rejected credentials, connection errors, timeouts, lockouts, and unauthenticated access. For authorized security testing with explicit written permission only.</p>
             <ol class="ck steps" id="errand-ck" aria-label="Quick start, from plan to structured results">
-                <li id="quickstart" data-state="todo"><span class="box" aria-hidden="true"></span><span class="ch">Inspect</span><span class="ld" aria-hidden="true"></span><span class="rs">No network</span>
-                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds">Copy</button></div>
-                    <p class="why">Dry-run does not scan, discover domains, authenticate, or open network connections. Use an explicit service or inspect local Nmap XML with <code>-n</code>.</p></div></li>
+                <li id="quickstart" data-step="1" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Inspect</span><span class="ld" aria-hidden="true"></span><span class="rs">No network</span>
+                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds">Copy</button></div></div>
+                    <p class="why">Dry-run does not scan, discover domains, authenticate, or open network connections. Use an explicit service or inspect local Nmap XML with <code>-n</code>.</p></li>
                 <li data-step="2" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Bound</span><span class="ld" aria-hidden="true"></span><span class="rs">Explicit limits</span>
                     <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 --fail-limit 3 --stop-on-success</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 --fail-limit 3 --stop-on-success">Copy</button></div></div>
                     <p class="why">Endpoints may run concurrently; credentials stay sequential on each endpoint. Failure budgets are not an account-lockout prevention guarantee, and in-flight attempts may finish.</p></li>
@@ -86,12 +86,12 @@
         <figure class="display" aria-labelledby="session-cap">
             <div class="screenbox">
                 <p class="bar" aria-hidden="true"><b>Illustrative dry-run</b><span>no network</span></p>
-<pre class="screen" id="screen" tabindex="0" aria-label="An illustrative cred-spray dry-run with two endpoints and six planned attempts"><code><span class="ln"><span class="p">$</span> <span class="t">cred-spray -t dc01.lab:445:smb -t dc01.lab:389:ldap -C credentials.txt --no-scan --dry-run --mask-creds</span></span>
-<span class="ln o">[i] cred-spray 1.0.0 — authorized credential testing only</span>
-<span class="ln i">[i] DRY RUN — no network connections will be made</span>
+<pre class="screen" id="screen" tabindex="0" aria-label="An illustrative cred-spray dry-run with two endpoints, six planned attempts, and JSON plan output"><code><span class="ln"><span class="p">$</span> <span class="t">cred-spray -t dc01.lab:445:smb -t dc01.lab:389:ldap -C credentials.txt --no-scan --dry-run --max-attempts 10 --mask-creds -o plan.json</span></span>
+<span class="ln i">[i] cred-spray 1.0.0 — authorized credential testing only</span>
+<span class="ln i" data-step="1">[i] DRY RUN — no network connections will be made</span>
 <span class="ln o">     Planned attempts: passwords and NT hashes masked</span>
-<span class="ln" data-step="2"><span class="s">[i]</span> 2 endpoint(s), 3 credential(s), 6 attempt(s)</span>
-<span class="ln" data-step="3"><span class="s">[ok]</span> plan inspected; no authentication attempted</span>
+<span class="ln" data-step="2"><span class="i">[i]</span> 2 endpoint(s), 3 credential(s), 6 attempt(s)</span>
+<span class="ln" data-step="3"><span class="s">[ok]</span> Dry-run plan written to plan.json</span>
 
 <span class="ln"><span class="p">$</span> <span class="t">cred-spray --version</span></span>
 <span class="ln o">cred-spray, version 1.0.0</span>
