@@ -334,6 +334,7 @@ p {
 .panel-pad {
   padding: clamp(1.1rem, 2.2vw, 1.65rem);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   min-width: 0;
 }
@@ -645,6 +646,7 @@ p {
 .panel-inner {
   padding: clamp(1rem, 2vw, 1.45rem);
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1rem;
   min-width: 0;
 }
@@ -990,6 +992,7 @@ p {
 /* ---------- Page Sections below the Command Deck ---------- */
 .page-section {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);
   gap: 1.25rem;
   min-width: 0;
 }
