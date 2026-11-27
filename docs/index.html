@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>cred-spray: bounded, protocol-aware credential spraying</title>
+<title>cred-spray — Bounded, protocol-aware credential spraying</title>
 <meta name="description" content="Bounded, protocol-aware credential spraying">
 <link rel="canonical" href="https://real-fruit-snacks.github.io/cred-spray/">
 <meta property="og:title" content="cred-spray">
@@ -22,177 +22,513 @@
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#050507">
 <link rel="preload" href="fonts/big-shoulders-stencil-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/albert-sans-latin.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="fonts/azeret-mono-latin.woff2" as="font" type="font/woff2" crossorigin>
 <script>
-    // Dark (LX 263) default; opt-in light (LX 512) synced via rfs-theme and color-scheme across RFS pages.
-    (function (d) {
-        try {
-            var t = localStorage.getItem('rfs-theme') || localStorage.getItem('color-scheme');
-            if (t === 'light' || t === 'dayshift') d.dataset.theme = 'light';
-        } catch (e) {}
-        if (window.matchMedia && matchMedia('(prefers-reduced-motion: no-preference)').matches) d.classList.add('js-run');
-    })(document.documentElement);
+// Pre-paint theme boot: LX 263 Dark default; opt-in LX 512 Light synced via rfs-theme and color-scheme.
+(function (d) {
+  try {
+    var t = localStorage.getItem('rfs-theme') || localStorage.getItem('color-scheme');
+    if (t === 'light' || t === 'dayshift') {
+      d.dataset.theme = 'light';
+      var cs = d.querySelector('meta[name="color-scheme"]');
+      if (cs) cs.content = 'light';
+      var tc = d.querySelector('meta[name="theme-color"]');
+      if (tc) tc.content = '#F5F7F9';
+    }
+  } catch (e) {}
+})(document.documentElement);
 </script>
 <link rel="stylesheet" href="rfs.css">
 <link rel="stylesheet" href="rfs-components.css">
 <link rel="stylesheet" href="styles.css">
 </head>
-<body class="rfs-shell is-sweep">
-<a class="rfs-skip" href="#quickstart">Skip to the quick start</a>
+<body class="rfs-shell">
+<a class="rfs-skip" href="#console">Skip to spray console</a>
 
-<header class="rfs-shell-header top">
-    <div class="wrap top-inner">
-        <a class="brand" href="https://real-fruit-snacks.github.io/">
-            <img class="brand-tile" src="icon.svg" alt="" width="28" height="28">
-            <span class="brand-text">CRED-SPRAY</span>
-        </a>
-        <nav class="top-nav" aria-label="Links">
-            <a href="#what">What's in it</a>
-            <a href="#backends">Backends</a>
-            <a href="#tested">Tested on</a>
-            <a href="#issues">Known issues</a>
-            <a href="https://github.com/Real-Fruit-Snacks/cred-spray">GitHub</a>
-        </nav>
-        <button class="theme-btn" type="button" id="theme" aria-pressed="false" aria-label="Switch to LX 512 light theme">
-            <span class="theme-dot" aria-hidden="true"></span>
-            <span class="t-dark">LX 263 DARK</span>
-            <span class="t-light">LX 512 LIGHT</span>
-        </button>
-    </div>
+<header class="rfs-shell-header site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="https://real-fruit-snacks.github.io/">
+      <img class="brand-tile" src="icon.svg" alt="" width="28" height="28">
+      <span class="brand-text">CRED-SPRAY</span>
+    </a>
+    <nav class="site-nav" aria-label="Page sections">
+      <a href="#console">Console</a>
+      <a href="#protocols">Protocols</a>
+      <a href="#invariants">Safety</a>
+      <a href="#install">Install</a>
+      <a href="#tested">Tested</a>
+      <a href="https://github.com/Real-Fruit-Snacks/cred-spray">GitHub</a>
+    </nav>
+    <button class="theme-btn" type="button" id="theme" aria-pressed="false" aria-label="Switch to LX 512 light theme">
+      <span class="theme-cue" aria-hidden="true"></span>
+      <span class="t-dark">LX 263 DARK</span>
+      <span class="t-light">LX 512 LIGHT</span>
+    </button>
+  </div>
 </header>
 
 <div class="rfs-scroll-region page-scroll" id="page-scroll">
-<main class="wrap stack">
-<section class="card first" aria-labelledby="top-h">
-    <p class="runhead"><b>cred-spray 1.0.0</b><span>Python 3.10+</span><span>Local + external backends</span><span>MIT</span></p>
-    <div class="hero">
-        <div>
-            <h1 class="title" id="top-h">cred-spray</h1>
-            <p class="lead">Bounded, protocol-aware credential spraying</p>
-            <p class="sub">Map credentials to explicit service endpoints, keep attempts sequential per endpoint, and preserve the difference between rejected credentials, connection errors, timeouts, lockouts, and unauthenticated access. For authorized security testing with explicit written permission only.</p>
-            <ol class="ck steps" id="errand-ck" aria-label="Quick start, from plan to structured results">
-                <li id="quickstart" data-step="1" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Inspect</span><span class="ld" aria-hidden="true"></span><span class="rs">No network</span>
-                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --dry-run --mask-creds">Copy</button></div></div>
-                    <p class="why">Dry-run does not scan, discover domains, authenticate, or open network connections. Use an explicit service or inspect local Nmap XML with <code>-n</code>.</p></li>
-                <li data-step="2" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Bound</span><span class="ld" aria-hidden="true"></span><span class="rs">Explicit limits</span>
-                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 --fail-limit 3 --stop-on-success</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 --fail-limit 3 --stop-on-success">Copy</button></div></div>
-                    <p class="why">Endpoints may run concurrently; credentials stay sequential on each endpoint. Failure budgets are not an account-lockout prevention guarantee, and in-flight attempts may finish.</p></li>
-                <li data-step="3" data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Report</span><span class="ld" aria-hidden="true"></span><span class="rs">Schema 1</span>
-                    <div class="act"><div class="cmd"><code>cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 -o results.json --mask-creds</code><button class="copy" type="button" data-copy="cred-spray -t dc01.lab:445:smb -C credentials.txt --no-scan --max-attempts 10 -o results.json --mask-creds">Copy</button></div></div>
-                    <p class="why">Atomic JSON output keeps explicit statuses and attempted state. Masking redacts complete passwords and NT hashes; target and username metadata can still be sensitive.</p></li>
-            </ol>
-            <p class="closeout">One bounded plan, explicit outcome records</p>
+  <main class="wrap page-main">
+    <!-- Asymmetric 2-Column Command Deck Hero (5fr / 7fr) -->
+    <section class="deck-hero" id="console" aria-labelledby="hero-title">
+      <!-- Left Column (5fr): Bounded Spray Configurator & Lockout Guard -->
+      <div class="deck-panel deck-controls">
+        <div class="panel-edge" aria-hidden="true"></div>
+        <div class="panel-pad">
+          <div class="hero-head">
+            <div class="badge-row" aria-label="Package metadata">
+              <span class="rfs-badge b-steel"><span class="k">[v]</span> 1.0.0</span>
+              <span class="rfs-badge b-beacon"><span class="k">[py]</span> PYTHON 3.10+</span>
+              <span class="rfs-badge b-warn"><span class="k">[!]</span> AUTHORIZED USE</span>
+            </div>
+            <h1 class="hero-title" id="hero-title">CRED-SPRAY</h1>
+            <p class="hero-tagline">Bounded, protocol-aware credential spraying</p>
+            <p class="hero-sub">Build explicit endpoint plans, run credentials sequentially per endpoint, and keep all seven outcomes distinct in terminal and JSON reports. For lab and explicitly authorized testing only.</p>
+          </div>
+
+          <fieldset class="control-group">
+            <legend class="group-label">
+              <span>Target protocols</span>
+              <span class="group-meta" id="proto-count">2 selected · 6 planned</span>
+            </legend>
+            <div class="chip-grid" id="proto-chips" role="group" aria-label="Select target protocols">
+              <button type="button" class="rfs-chip proto-chip" data-proto="smb" aria-pressed="true"><span class="k">[+]</span> SMB <span class="chip-port">:445</span></button>
+              <button type="button" class="rfs-chip proto-chip" data-proto="ldap" aria-pressed="true"><span class="k">[+]</span> LDAP <span class="chip-port">:389</span></button>
+              <button type="button" class="rfs-chip proto-chip" data-proto="winrm" aria-pressed="false"><span class="k">[ ]</span> WinRM <span class="chip-port">:5985</span></button>
+              <button type="button" class="rfs-chip proto-chip" data-proto="ssh" aria-pressed="false"><span class="k">[ ]</span> SSH <span class="chip-port">:22</span></button>
+              <button type="button" class="rfs-chip proto-chip" data-proto="kerberos" aria-pressed="false"><span class="k">[ ]</span> Kerberos <span class="chip-port">:88</span></button>
+              <button type="button" class="rfs-chip proto-chip" data-proto="http" aria-pressed="false"><span class="k">[ ]</span> HTTP <span class="chip-port">:80</span></button>
+              <button type="button" class="rfs-chip proto-chip" data-proto="rdp" aria-pressed="false"><span class="k">[ ]</span> RDP <span class="chip-port">:3389</span></button>
+            </div>
+          </fieldset>
+
+          <fieldset class="control-group">
+            <legend class="group-label">
+              <span>Lockout guard &amp; execution bounds</span>
+              <span class="group-meta">3 lab credentials</span>
+            </legend>
+            <div class="guard-grid">
+              <label class="guard-tile" for="opt-dry-run">
+                <input id="opt-dry-run" type="checkbox" switch class="rfs-switch" checked>
+                <span class="guard-copy">
+                  <code>--dry-run</code>
+                  <span class="guard-desc">Plan only; zero network sockets</span>
+                </span>
+              </label>
+              <label class="guard-tile" for="opt-mask-creds">
+                <input id="opt-mask-creds" type="checkbox" switch class="rfs-switch" checked>
+                <span class="guard-copy">
+                  <code>--mask-creds</code>
+                  <span class="guard-desc">Redact secrets as <code>***</code></span>
+                </span>
+              </label>
+              <label class="guard-tile" for="opt-max-attempts">
+                <input id="opt-max-attempts" type="checkbox" switch class="rfs-switch" checked>
+                <span class="guard-copy">
+                  <code>--max-attempts 10</code>
+                  <span class="guard-desc">Refuse plan above 10 attempts</span>
+                </span>
+              </label>
+              <label class="guard-tile" for="opt-delay">
+                <input id="opt-delay" type="checkbox" switch class="rfs-switch" checked>
+                <span class="guard-copy">
+                  <code>--delay 2</code>
+                  <span class="guard-desc">2s pause per endpoint</span>
+                </span>
+              </label>
+            </div>
+          </fieldset>
+
+          <!-- Attempt Budget Bar -->
+          <div class="budget-box" id="budget-box" aria-live="polite">
+            <div class="budget-head">
+              <label class="budget-label" for="budget-bar" id="budget-label">Attempt budget: 6 / 10 planned</label>
+              <span class="rfs-badge b-ok" id="budget-badge"><span class="k">[ok]</span> WITHIN CAP</span>
+            </div>
+            <progress class="rfs-progress" id="budget-bar" value="6" max="10">60%</progress>
+            <p class="budget-note" id="budget-note">2 concurrent endpoints · 3 sequential credentials per endpoint · 2s per-endpoint delay. Does not calculate domain lockout policy.</p>
+          </div>
+
+          <!-- Live CLI Preview -->
+          <div class="rfs-code-card cli-card">
+            <div class="rfs-code-head">
+              <span class="rfs-badge b-beacon"><span class="k">[shell]</span> <span id="cli-mode-label">DRY-RUN PLAN</span></span>
+              <button type="button" class="rfs-btn rfs-btn-sm rfs-btn-horizon copy-btn" id="copy-cli-btn" data-copy-target="cli-preview">
+                <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-copy"></use></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre class="rfs-code-block"><code id="cli-preview"><span class="rfs-tok-fn">cred-spray</span> <span class="rfs-tok-kw">-t</span> <span class="rfs-tok-str">dc01.lab:445:smb</span> <span class="rfs-tok-kw">-t</span> <span class="rfs-tok-str">dc01.lab:389:ldap</span> <span class="rfs-tok-kw">-C</span> <span class="rfs-tok-str">credentials.txt</span> <span class="rfs-tok-kw">--no-scan</span> <span class="rfs-tok-kw">--dry-run</span> <span class="rfs-tok-kw">--max-attempts</span> <span class="rfs-tok-num">10</span> <span class="rfs-tok-kw">--delay</span> <span class="rfs-tok-num">2</span> <span class="rfs-tok-kw">--mask-creds</span> <span class="rfs-tok-kw">-o</span> <span class="rfs-tok-str">plan.json</span></code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column (7fr): 7-Status Outcome Matrix & Output Inspector -->
+      <div class="deck-panel deck-inspector">
+        <div class="panel-edge" aria-hidden="true"></div>
+        <div class="inspector-bar">
+          <div class="rfs-tablist inspector-tabs" focusgroup="tablist nomemory" role="tablist" aria-label="Output views">
+            <button type="button" role="tab" id="tab-matrix" aria-selected="true" focusgroupstart>
+              <span>Outcome Matrix</span>
+              <span class="tab-count">7</span>
+            </button>
+            <button type="button" role="tab" id="tab-json" aria-selected="false">
+              <span>results.json</span>
+              <span class="tab-count">v1</span>
+            </button>
+            <button type="button" role="tab" id="tab-plan" aria-selected="false">
+              <span>CLI Plan</span>
+              <span class="tab-count">dry</span>
+            </button>
+          </div>
+          <span class="inspector-mask-state rfs-badge b-steel" id="mask-indicator"><span class="k">[i]</span> MASKED</span>
         </div>
 
-        <figure class="display" aria-labelledby="session-cap">
-            <div class="screenbox">
-                <p class="bar" aria-hidden="true"><b>Illustrative dry-run</b><span>no network</span></p>
-<pre class="screen" id="screen" tabindex="0" aria-label="An illustrative cred-spray dry-run with two endpoints, six planned attempts, and JSON plan output"><code><span class="ln"><span class="p">$</span> <span class="t">cred-spray -t dc01.lab:445:smb -t dc01.lab:389:ldap -C credentials.txt --no-scan --dry-run --max-attempts 10 --mask-creds -o plan.json</span></span>
-<span class="ln i">[i] cred-spray 1.0.0 — authorized credential testing only</span>
-<span class="ln i" data-step="1">[i] DRY RUN — no network connections will be made</span>
-<span class="ln o">     Planned attempts: passwords and NT hashes masked</span>
-<span class="ln" data-step="2"><span class="i">[i]</span> 2 endpoint(s), 3 credential(s), 6 attempt(s)</span>
-<span class="ln" data-step="3"><span class="s">[ok]</span> Dry-run plan written to plan.json</span>
+        <div class="deck-panels">
+          <!-- Tab 1: Outcome Matrix -->
+          <div role="tabpanel" id="panel-matrix" aria-labelledby="tab-matrix" tabindex="0">
+            <div class="panel-inner">
+              <div class="matrix-toolbar">
+                <p class="matrix-intro">All seven <code>ResultStatus</code> values stay distinct. Select a status to filter rows; toggle <code>--mask-creds</code> on the left to inspect secret redaction.</p>
+                <div class="status-filters" id="status-filters" role="group" aria-label="Filter outcome matrix by status">
+                  <button type="button" class="rfs-chip status-chip" data-status="ALL" aria-pressed="true"><span class="k">[*]</span> ALL <span class="chip-n">8</span></button>
+                  <button type="button" class="rfs-chip status-chip st-ok" data-status="SUCCESS" aria-pressed="false"><span class="k">[ok]</span> SUCCESS <span class="chip-n">2</span></button>
+                  <button type="button" class="rfs-chip status-chip st-fail" data-status="FAILURE" aria-pressed="false"><span class="k">[x]</span> FAILURE <span class="chip-n">1</span></button>
+                  <button type="button" class="rfs-chip status-chip st-fail" data-status="LOCKED" aria-pressed="false"><span class="k">[x]</span> LOCKED <span class="chip-n">1</span></button>
+                  <button type="button" class="rfs-chip status-chip st-warn" data-status="TIMEOUT" aria-pressed="false"><span class="k">[!]</span> TIMEOUT <span class="chip-n">1</span></button>
+                  <button type="button" class="rfs-chip status-chip st-fail" data-status="ERROR" aria-pressed="false"><span class="k">[x]</span> ERROR <span class="chip-n">1</span></button>
+                  <button type="button" class="rfs-chip status-chip st-steel" data-status="SKIPPED" aria-pressed="false"><span class="k">[i]</span> SKIPPED <span class="chip-n">1</span></button>
+                  <button type="button" class="rfs-chip status-chip st-steel" data-status="OPEN" aria-pressed="false"><span class="k">[i]</span> OPEN <span class="chip-n">1</span></button>
+                </div>
+              </div>
 
-<span class="ln"><span class="p">$</span> <span class="t">cred-spray --version</span></span>
-<span class="ln o">cred-spray, version 1.0.0</span>
-<span class="ln end"><span class="p">$</span> <span class="cursor"></span></span></code></pre>
+              <div class="rfs-table-wrap matrix-table-wrap" tabindex="0" role="region" aria-labelledby="matrix-caption">
+                <table class="data-table matrix-table">
+                  <caption id="matrix-caption" class="rfs-sr-only">Illustrative lab outcome ledger showing all seven cred-spray ResultStatus values</caption>
+                  <thead>
+                    <tr>
+                      <th scope="col">Endpoint</th>
+                      <th scope="col">Account</th>
+                      <th scope="col">Secret</th>
+                      <th scope="col">Status</th>
+                      <th scope="col">Outcome</th>
+                    </tr>
+                  </thead>
+                  <tbody id="matrix-body">
+                    <tr data-status="SUCCESS" data-proto="smb" class="is-proto-match">
+                      <th scope="row"><code>dc01.lab:445</code> <span class="svc-tag">smb</span></th>
+                      <td><code>alice</code></td>
+                      <td><code class="secret-cell is-masked" data-raw="LabPassword123" data-kind="password">***</code></td>
+                      <td><span class="rfs-badge b-ok"><span class="k">[ok]</span> SUCCESS</span></td>
+                      <td>authentication succeeded · read-only proof when <code>--verify</code> is set</td>
+                    </tr>
+                    <tr data-status="LOCKED" data-proto="smb" class="is-proto-match">
+                      <th scope="row"><code>dc01.lab:445</code> <span class="svc-tag">smb</span></th>
+                      <td><code>bob</code></td>
+                      <td><code class="secret-cell is-masked" data-raw="Spring2026#" data-kind="password">***</code></td>
+                      <td><span class="rfs-badge b-fail"><span class="k">[x]</span> LOCKED</span></td>
+                      <td>account lockout reported · halts further attempts for <code>bob</code> on <code>dc01.lab</code></td>
+                    </tr>
+                    <tr data-status="SKIPPED" data-proto="ldap" class="is-proto-match">
+                      <th scope="row"><code>dc01.lab:389</code> <span class="svc-tag">ldap</span></th>
+                      <td><code>bob</code></td>
+                      <td><code class="secret-cell is-masked" data-raw=":0123456789abcdef0123456789abcdef" data-kind="nthash">***</code></td>
+                      <td><span class="rfs-badge b-steel"><span class="k">[i]</span> SKIPPED</span></td>
+                      <td>account lockout or revocation already reported on this host (<code>attempted: false</code>)</td>
+                    </tr>
+                    <tr data-status="ERROR" data-proto="winrm">
+                      <th scope="row"><code>srv02.lab:5985</code> <span class="svc-tag">winrm</span></th>
+                      <td><code>svc_backup</code></td>
+                      <td><code class="secret-cell is-masked" data-raw=":0123456789abcdef0123456789abcdef" data-kind="nthash">***</code></td>
+                      <td><span class="rfs-badge b-fail"><span class="k">[x]</span> ERROR</span></td>
+                      <td>native pywinrm rejects NT hashes; use <code>--nxc</code> or <code>evil-winrm</code></td>
+                    </tr>
+                    <tr data-status="FAILURE" data-proto="ssh">
+                      <th scope="row"><code>app01.lab:22</code> <span class="svc-tag">ssh</span></th>
+                      <td><code>deploy</code></td>
+                      <td><code class="secret-cell is-masked" data-raw="LabPassword123" data-kind="password">***</code></td>
+                      <td><span class="rfs-badge b-fail"><span class="k">[x]</span> FAILURE</span></td>
+                      <td>authentication rejected · only status counted toward <code>--fail-limit</code></td>
+                    </tr>
+                    <tr data-status="SUCCESS" data-proto="kerberos">
+                      <th scope="row"><code>dc01.lab:88</code> <span class="svc-tag">kerberos</span></th>
+                      <td><code>alice</code></td>
+                      <td><code class="secret-cell is-masked" data-raw="LabPassword123" data-kind="password">***</code></td>
+                      <td><span class="rfs-badge b-ok"><span class="k">[ok]</span> SUCCESS</span></td>
+                      <td>authentication succeeded · TGT issued for lab realm (2x timeout)</td>
+                    </tr>
+                    <tr data-status="TIMEOUT" data-proto="rdp">
+                      <th scope="row"><code>wks04.lab:3389</code> <span class="svc-tag">rdp</span></th>
+                      <td><code>alice</code></td>
+                      <td><code class="secret-cell is-masked" data-raw="LabPassword123" data-kind="password">***</code></td>
+                      <td><span class="rfs-badge b-warn"><span class="k">[!]</span> TIMEOUT</span></td>
+                      <td>connection timed out · skips endpoint after <code>--endpoint-skip-after 3</code></td>
+                    </tr>
+                    <tr data-status="OPEN" data-proto="http">
+                      <th scope="row"><code>web01.lab:80</code> <span class="svc-tag">http</span></th>
+                      <td><code>admin</code></td>
+                      <td><code class="secret-cell is-masked" data-raw="LabPassword123" data-kind="password">***</code></td>
+                      <td><span class="rfs-badge b-steel"><span class="k">[i]</span> OPEN</span></td>
+                      <td>accessible without authentication · never misclassified as <code>SUCCESS</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="matrix-foot">
+                <p class="matrix-disclaimer">Illustrative lab fixture demonstrating all seven <code>ResultStatus</code> records. Rows matching your selected left-hand protocols are highlighted with a Steel bar. No live domain was tested.</p>
+              </div>
             </div>
-            <figcaption id="session-cap">
-                <p class="cap">This is an illustrative plan, not output captured from a live domain. The terminal table is abbreviated for readability. Dry-run is the only mode that guarantees no network connections.</p>
-                <button class="replay" type="button" data-replay="screen" hidden>Replay</button>
-            </figcaption>
-        </figure>
-    </div>
-</section>
+          </div>
 
-<section class="card ref" id="what" aria-labelledby="what-h">
-    <h2 id="what-h">What's in it</h2>
-    <p class="intro">The control boundary is explicit: define targets, inspect the plan, bound execution, and preserve structured outcomes. Read the <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/USAGE.md">operator guide</a> before a live run.</p>
-    <div class="cols">
-        <ul class="ck spec">
-            <li><span class="ch">Offline planning</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--dry-run</code></span>
-                <p class="why">Explicit endpoints and local Nmap XML support planning without replacement scans. The dry-run path does not invoke discovery or authentication.</p></li>
-            <li><span class="ch">Bounded execution</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--max-attempts</code></span>
-                <p class="why">Reject oversized plans, delay attempts, skip repeatedly timing-out endpoints, stop an endpoint after success, and cap recognized authentication rejections.</p></li>
-            <li><span class="ch">Credential fidelity</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>-C</code></span>
-                <p class="why">Password whitespace is preserved. NT hashes require an explicit prefix and retain their type in JSON instead of becoming ordinary passwords.</p></li>
-            <li><span class="ch">RFS terminal output</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>NO_COLOR</code></span>
-                <p class="why">Steel, Beacon Orange, Mint, Amber, and Signal Crimson follow the RFS terminal standard. Bracketed statuses remain meaningful without color or a TTY.</p></li>
-        </ul>
-        <ul class="ck spec">
-            <li><span class="ch">Explicit outcomes</span><span class="ld" aria-hidden="true"></span><span class="rs">7 statuses</span>
-                <p class="why"><code>SUCCESS</code>, <code>FAILURE</code>, <code>ERROR</code>, <code>TIMEOUT</code>, <code>SKIPPED</code>, <code>LOCKED</code>, and <code>OPEN</code> remain distinct in terminal and JSON output.</p></li>
-            <li><span class="ch">Secret-aware reports</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--mask-creds</code></span>
-                <p class="why">Passwords and NT hashes are completely redacted in masked reports and always redacted in debug diagnostics. Connect commands are suppressed while masked.</p></li>
-            <li><span class="ch">Proof and next steps</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--verify</code></span>
-                <p class="why">Request read-only proof after authentication where implemented. <code>--commands</code> emits shell-quoted connection commands for supported hits.</p></li>
-            <li><span class="ch">No silent tool installs</span><span class="ld" aria-hidden="true"></span><span class="rs">Prerequisites</span>
-                <p class="why">Nmap, NetExec, FreeRDP, ipmitool, and evil-winrm remain separate system tools. Python packaging does not claim to install them.</p></li>
-        </ul>
-    </div>
-</section>
+          <!-- Tab 2: results.json -->
+          <div role="tabpanel" id="panel-json" aria-labelledby="tab-json" hidden="until-found">
+            <div class="panel-inner">
+              <div class="rfs-code-card inspector-code-card">
+                <div class="rfs-code-head">
+                  <div class="code-head-left">
+                    <span class="rfs-badge b-steel"><span class="k">[json]</span> results.json</span>
+                    <span class="rfs-code-head-meta" id="json-meta">schema_version: 1 · masked (***) · smb, ldap</span>
+                  </div>
+                  <button type="button" class="rfs-btn rfs-btn-sm rfs-btn-outline copy-btn" id="copy-json-btn" data-copy-target="json-preview">
+                    <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-copy"></use></svg>
+                    <span>Copy JSON</span>
+                  </button>
+                </div>
+                <pre class="rfs-code-block code-scroll-y"><code id="json-preview">{
+  "schema_version": 1,
+  "tool": { "name": "cred-spray", "version": "1.0.0" },
+  "dry_run": false,
+  "summary": { "total": 3, "attempted": 2, "skipped": 1 },
+  "valid_credentials": [{ "service": "smb", "host": "dc01.lab", "port": 445, "username": "alice", "secret_type": "password", "password": "***", "status": "SUCCESS" }]
+}</code></pre>
+              </div>
+              <p class="inspector-footnote" id="json-footnote">Atomic JSON output (<code>-o results.json</code>) preserves <code>secret_type</code>, <code>attempted</code>, <code>proof</code>, and <code>verification_error</code>. With <code>--mask-creds</code>, passwords and NT hashes become <code>***</code> and <code>connect_commands</code> are omitted.</p>
+            </div>
+          </div>
 
-<section class="card ref" id="backends" aria-labelledby="backends-h">
-    <h2 id="backends-h">Backends</h2>
-    <p class="intro">Impacket, Paramiko, pywinrm, ldap3, and the other Python libraries are the core value. External backends are explicit rather than disguised as native protocol support. See the full <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/PROTOCOLS.md">protocol matrix</a>.</p>
-    <div class="cols">
-        <ul class="ck spec">
-            <li><span class="ch">Python libraries</span><span class="ld" aria-hidden="true"></span><span class="rs">Default</span>
-                <p class="why">SMB, MSSQL, LDAP, Kerberos, SSH, WinRM, mail protocols, HTTP, databases, MQTT, SNMP, VNC, and other modules use Python implementations.</p></li>
-            <li><span class="ch">NetExec</span><span class="ld" aria-hidden="true"></span><span class="rs"><code>--nxc</code></span>
-                <p class="why">Swap supported FTP, LDAP, MSSQL, RDP, SMB, SSH, VNC, WinRM, and WMI modules to NetExec. WMI and automatic domain discovery also require it.</p></li>
-        </ul>
-        <ul class="ck spec">
-            <li><span class="ch">FreeRDP and ipmitool</span><span class="ld" aria-hidden="true"></span><span class="rs">External</span>
-                <p class="why">RDP prefers FreeRDP and falls back to NetExec. IPMI invokes ipmitool with the selected target port. Neither executable is installed by the Python package.</p></li>
-            <li><span class="ch">WinRM hash selection</span><span class="ld" aria-hidden="true"></span><span class="rs">Actionable</span>
-                <p class="why">Native pywinrm rejects NT hashes with a clear error. Select NetExec or the explicit evil-winrm module for hash-based WinRM testing.</p></li>
-        </ul>
-    </div>
-</section>
+          <!-- Tab 3: CLI Plan -->
+          <div role="tabpanel" id="panel-plan" aria-labelledby="tab-plan" hidden="until-found">
+            <div class="panel-inner">
+              <div class="rfs-code-card inspector-code-card">
+                <div class="rfs-code-head">
+                  <div class="code-head-left">
+                    <span class="rfs-badge b-ok" id="plan-status-badge"><span class="k">[i]</span> DRY-RUN OUTPUT</span>
+                    <span class="rfs-code-head-meta" id="plan-meta">0 network sockets</span>
+                  </div>
+                  <button type="button" class="rfs-btn rfs-btn-sm rfs-btn-outline copy-btn" id="copy-plan-btn" data-copy-target="plan-preview">
+                    <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-copy"></use></svg>
+                    <span>Copy Plan</span>
+                  </button>
+                </div>
+                <pre class="rfs-code-block code-scroll-y"><code id="plan-preview">[i] cred-spray 1.0.0 — authorized credential testing only
+[i] DRY RUN — no network connections will be made
+[i] 2 endpoint(s), 3 credential(s), 6 attempt(s)
+[ok] Dry-run plan written to plan.json</code></pre>
+              </div>
+              <p class="inspector-footnote" id="plan-footnote">Verbatim output format from <code>cred_spray/core/output.py</code>. Dry-run never invokes Nmap, domain discovery, or authentication backends; add <code>--show-all</code> to print past the 50-row terminal summary limit.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
 
-<section class="card ref" id="tested" aria-labelledby="tested-h">
-    <h2 id="tested-h">Tested on</h2>
-    <p class="intro">The suite uses mocks and local fixtures. That distinction matters: regression tests cannot prove domain policy behavior or third-party service compatibility.</p>
-    <div class="cols">
-        <ul class="ck" aria-label="Checks run">
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Windows regression suite</span><span class="ld" aria-hidden="true"></span><span class="rs">49 passed</span>
-                <p class="why">Python 3.12 tests cover target and credential parsing, endpoint planning, dry-run isolation, failure budgets, output masking, JSON schema behavior, command quoting, local HTTP behavior, and protocol outcomes.</p></li>
-            <li data-state="done"><span class="box" aria-hidden="true"></span><span class="ch">Python quality gates</span><span class="ld" aria-hidden="true"></span><span class="rs">Passed</span>
-                <p class="why">Ruff lint and formatting checks passed, with the full test suite run under warnings-as-errors. CI runs Windows and Ubuntu checks on Python 3.10 and 3.12.</p></li>
-            <li data-state="done" id="docs-check"><span class="box" aria-hidden="true"></span><span class="ch">Documentation browser checks</span><span class="ld" aria-hidden="true"></span><span class="rs">50 passed</span>
-                <p class="why" id="docs-check-detail">Chromium checks covered 375, 768, 1024, and 1440 pixel layouts, dark and light themes, navigation, clipboard controls, replay, keyboard focus, and theme synchronization. No console errors, page errors, failed requests, or HTTP errors were observed.</p></li>
-        </ul>
-        <ul class="ck" aria-label="Verification gaps">
-            <li data-state="open"><span class="box" aria-hidden="true"></span><span class="ch">Live authentication</span><span class="ld" aria-hidden="true"></span><span class="rs">Not run</span>
-                <p class="why">No live credential spray, domain controller, or representative service fleet was tested. No version-wide protocol compatibility claim is made.</p></li>
-            <li data-state="open"><span class="box" aria-hidden="true"></span><span class="ch">Cassandra on tested host</span><span class="ld" aria-hidden="true"></span><span class="rs">Unavailable</span>
-                <p class="why">The installed driver has no usable event-loop backend in the tested Windows Python 3.12 environment. Registry discovery reports the module unavailable rather than crashing.</p></li>
-        </ul>
-    </div>
-</section>
+    <!-- Section 2: Protocol & Backend Capability Table -->
+    <section class="page-section" id="protocols" aria-labelledby="protocols-h">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="section-kicker">DOCS/PROTOCOLS.MD · 28 MODULES</span>
+          <h2 id="protocols-h">Protocol &amp; Backend Matrix</h2>
+        </div>
+        <p class="section-intro">Run <code>cred-spray --list-modules</code> to inspect modules available in your runtime. Python libraries form the core native set; external executables remain explicit prerequisites rather than silent installs. See the complete <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/PROTOCOLS.md">protocol reference</a>.</p>
+      </div>
 
-<section class="card ref limits" id="issues" aria-labelledby="issues-h">
-    <h2 id="issues-h">Known issues</h2>
-    <ul class="plain">
-        <li>Failure budgets count recognized authentication rejections only. They do not read domain policy or guarantee account-lockout prevention, and in-flight attempts may finish.</li>
-        <li>SSH host keys are not verified unless <code>--ssh-known-hosts</code> is supplied. FreeRDP authentication-only checks ignore certificate validation.</li>
-        <li>SNMP no-response behavior is a <code>TIMEOUT</code>, not proof that a community or identity was rejected.</li>
-        <li>Backend timeout enforcement and lockout message classification vary. Validate behavior in a dedicated lab before using these controls in production.</li>
-        <li>Reports and Nmap cache files can contain sensitive target, username, service, and credential metadata. Masking does not make an engagement report public-safe.</li>
-        <li>The <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/USAGE.md#known-limitations">operator guide</a> records additional platform and integration boundaries.</li>
-    </ul>
-</section>
-</main>
+      <div class="table-toolbar">
+        <div class="filter-bar" id="proto-table-filters" role="group" aria-label="Filter protocol matrix">
+          <button type="button" class="rfs-chip table-filter-chip" data-filter="all" aria-pressed="true"><span class="k">[*]</span> All (28)</button>
+          <button type="button" class="rfs-chip table-filter-chip" data-filter="python" aria-pressed="false"><span class="k">[py]</span> Python Native (24)</button>
+          <button type="button" class="rfs-chip table-filter-chip" data-filter="external" aria-pressed="false"><span class="k">[bin]</span> External Tools (4)</button>
+          <button type="button" class="rfs-chip table-filter-chip" data-filter="nthash" aria-pressed="false"><span class="k">[#]</span> NT Hash (7)</button>
+          <button type="button" class="rfs-chip table-filter-chip" data-filter="nxc" aria-pressed="false"><span class="k">[nxc]</span> NetExec --nxc (9)</button>
+          <button type="button" class="rfs-chip table-filter-chip" data-filter="open" aria-pressed="false"><span class="k">[i]</span> Detects OPEN (9)</button>
+        </div>
+        <span class="filter-count" id="table-count" aria-live="polite">Showing 28 of 28 modules</span>
+      </div>
 
-<footer class="wrap foot">
+      <div class="rfs-table-wrap proto-table-wrap" tabindex="0" role="region" aria-labelledby="protocols-h">
+        <table class="data-table proto-table" id="proto-table">
+          <caption class="rfs-sr-only">cred-spray protocol implementations, default ports, backend type, credential support, and notes</caption>
+          <thead>
+            <tr>
+              <th scope="col">Protocol</th>
+              <th scope="col">Port</th>
+              <th scope="col">Backend</th>
+              <th scope="col">Auth Support</th>
+              <th scope="col">Notes</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr data-cat="python" data-nthash="yes" data-nxc="yes" data-open="no"><th scope="row">SMB</th><td><code>445</code></td><td>Python · Impacket <span class="tbl-sub">(<code>--nxc</code>)</span></td><td>Password, NT hash</td><td>Alternate port 139; automatic domain discovery uses NetExec unless <code>-d</code> or <code>--no-auto-domain</code></td></tr>
+            <tr data-cat="python" data-nthash="yes" data-nxc="yes" data-open="no"><th scope="row">LDAP</th><td><code>389</code></td><td>Python · ldap3 <span class="tbl-sub">(<code>--nxc</code>)</span></td><td>Password, NT hash</td><td>Supports TLS options and common global-catalog ports</td></tr>
+            <tr data-cat="python" data-nthash="yes" data-nxc="yes" data-open="no"><th scope="row">MSSQL</th><td><code>1433</code></td><td>Python · Impacket TDS <span class="tbl-sub">(<code>--nxc</code>)</span></td><td>Password, NT hash</td><td>Windows/domain authentication behavior depends on server configuration</td></tr>
+            <tr data-cat="python" data-nthash="yes" data-nxc="no" data-open="no"><th scope="row">Kerberos</th><td><code>88</code></td><td>Python · Impacket</td><td>Password, NT hash</td><td>2x timeout multiplier; domain/realm behavior depends on target configuration</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="yes" data-open="no"><th scope="row">SSH</th><td><code>22</code></td><td>Python · Paramiko <span class="tbl-sub">(<code>--nxc</code>)</span></td><td>Password</td><td>Host keys are not verified unless <code>--ssh-known-hosts</code> is supplied</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="yes" data-open="no"><th scope="row">WinRM</th><td><code>5985</code></td><td>Python · pywinrm NTLM <span class="tbl-sub">(<code>--nxc</code>)</span></td><td>Password</td><td>2x timeout; native module rejects NT hashes with actionable error — use <code>--nxc</code> or <code>evil-winrm</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">HTTP</th><td><code>80</code></td><td>Python · Requests</td><td>Password</td><td>Basic auth and explicit form login (<code>^USER^</code>/<code>^PASS^</code> + criteria); unauthenticated access returns <code>OPEN</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="yes" data-open="no"><th scope="row">FTP</th><td><code>21</code></td><td>Python · <code>ftplib</code> <span class="tbl-sub">(<code>--nxc</code>)</span></td><td>Password</td><td>Explicit service/port selection supported</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">Telnet</th><td><code>23</code></td><td>Python · <code>telnetlib</code></td><td>Password</td><td>Prompt handling is heuristic; stdlib <code>telnetlib</code> removed in Python 3.13</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">SMTP</th><td><code>587</code></td><td>Python · <code>smtplib</code></td><td>Password</td><td>Supports ports 25, 465, and 2525</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">IMAP</th><td><code>143</code></td><td>Python · <code>imaplib</code></td><td>Password</td><td>Supports implicit TLS on port 993</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">POP3</th><td><code>110</code></td><td>Python · <code>poplib</code></td><td>Password</td><td>Supports implicit TLS on port 995</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">MySQL</th><td><code>3306</code></td><td>Python · PyMySQL</td><td>Password</td><td>Direct TCP credential authentication</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">PostgreSQL</th><td><code>5432</code></td><td>Python · psycopg2</td><td>Password</td><td>Direct TCP credential authentication</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">Oracle</th><td><code>1521</code></td><td>Python · python-oracledb</td><td>Password</td><td><code>--oracle-sid</code> selects the SID or service name (default <code>ORCL</code>)</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">Redis</th><td><code>6379</code></td><td>Python · redis-py</td><td>Password</td><td>Unauthenticated command access returns <code>OPEN</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">MongoDB</th><td><code>27017</code></td><td>Python · PyMongo</td><td>Password</td><td>Unauthenticated command access returns <code>OPEN</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">CouchDB</th><td><code>5984</code></td><td>Python · Requests</td><td>Password</td><td>Unauthenticated database listing returns <code>OPEN</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">Elasticsearch</th><td><code>9200</code></td><td>Python · Requests</td><td>Password</td><td>Unauthenticated cluster access returns <code>OPEN</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">Memcached</th><td><code>11211</code></td><td>Python · Binary SASL PLAIN</td><td>Password</td><td>Does not rely on unavailable pymemcache SASL helpers; open stats return <code>OPEN</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">MQTT</th><td><code>1883</code></td><td>Python · paho-mqtt</td><td>Password</td><td>Anonymous broker access returns <code>OPEN</code>; port 8883 supported</td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">SNMP</th><td><code>161</code></td><td>Python · pysnmp</td><td>Password</td><td>v2c community strings; <code>--snmpv3</code> selects authNoPriv; no-response returns <code>TIMEOUT</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="yes" data-open="yes"><th scope="row">VNC</th><td><code>5900</code></td><td>Python · PyCryptodome DES <span class="tbl-sub">(<code>--nxc</code>)</span></td><td>Password</td><td>Exact RFB handshake reads; no-authentication offers return <code>OPEN</code></td></tr>
+            <tr data-cat="python" data-nthash="no" data-nxc="no" data-open="yes"><th scope="row">Cassandra</th><td><code>9042</code></td><td>Python · cassandra-driver</td><td>Platform-dependent</td><td>Unavailable on tested Windows Python 3.12 (no libev or removed <code>asyncore</code>); open access returns <code>OPEN</code></td></tr>
+            <tr data-cat="external" data-nthash="yes" data-nxc="yes" data-open="no"><th scope="row">RDP</th><td><code>3389</code></td><td>External · FreeRDP / <code>nxc</code></td><td>Password, NT hash</td><td>3x timeout; prefers <code>xfreerdp3</code>/<code>xfreerdp</code> (<code>/cert:ignore</code>), falls back to NetExec</td></tr>
+            <tr data-cat="external" data-nthash="no" data-nxc="no" data-open="no"><th scope="row">IPMI</th><td><code>623</code></td><td>External · <code>ipmitool</code></td><td>Password</td><td>Invokes <code>ipmitool -I lanplus</code>; requires <code>ipmitool</code> on <code>PATH</code></td></tr>
+            <tr data-cat="external" data-nthash="yes" data-nxc="yes" data-open="no"><th scope="row">WMI</th><td><code>135</code></td><td>External · NetExec</td><td>Password, NT hash</td><td>Requires <code>nxc</code> on <code>PATH</code></td></tr>
+            <tr data-cat="external" data-nthash="yes" data-nxc="no" data-open="no"><th scope="row">evil-winrm</th><td><code>5985</code></td><td>External · <code>evil-winrm</code></td><td>Password, NT hash</td><td>2x timeout; selected explicitly for hash-based WinRM testing; requires <code>evil-winrm</code> on <code>PATH</code></td></tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Section 3: 3-Column Operator Safety Invariants -->
+    <section class="page-section" id="invariants" aria-labelledby="invariants-h">
+      <div class="section-head">
+        <div class="section-title-group">
+          <span class="section-kicker">CONTROL BOUNDARIES</span>
+          <h2 id="invariants-h">Operator Safety Invariants</h2>
+        </div>
+        <p class="section-intro">Controls are explicit and auditable in source. Read the <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/USAGE.md">operator guide</a> before running against an authorized target.</p>
+      </div>
+
+      <div class="invariants-grid">
+        <article class="rfs-card invariant-card">
+          <span class="rfs-badge b-steel"><span class="k">[01]</span> SEQUENTIAL EXECUTION</span>
+          <h3 class="card-title">Concurrent endpoints, sequential per-endpoint credentials</h3>
+          <p class="card-copy">Up to <code>-w/--threads</code> endpoints run in parallel while credentials stay strictly sequential on each endpoint. Distinct <code>host:port:service</code> endpoints are never collapsed during deduplication.</p>
+          <dl class="rfs-kv">
+            <div class="rfs-kv-row"><dt>Per-endpoint pacing</dt><dd><code>--delay SECONDS</code></dd></div>
+            <div class="rfs-kv-row"><dt>Stop on hit</dt><dd><code>--stop-on-success</code></dd></div>
+            <div class="rfs-kv-row"><dt>Timeout cutoff</dt><dd><code>--endpoint-skip-after 3</code></dd></div>
+          </dl>
+        </article>
+
+        <article class="rfs-card invariant-card">
+          <span class="rfs-badge b-beacon"><span class="k">[02]</span> BUDGET &amp; LOCKOUT STOPS</span>
+          <h3 class="card-title">Refuse oversized plans and halt locked accounts</h3>
+          <p class="card-copy"><code>--dry-run</code> skips Nmap, domain discovery, and all sockets. <code>--max-attempts</code> rejects oversized plans before execution. A <code>LOCKED</code> response marks later attempts for that username on that host <code>SKIPPED</code>. Budgets do not read domain policy or retract in-flight attempts.</p>
+          <dl class="rfs-kv">
+            <div class="rfs-kv-row"><dt>Pre-flight cap</dt><dd><code>--max-attempts N</code></dd></div>
+            <div class="rfs-kv-row"><dt>Rejection budget</dt><dd><code>--fail-limit N</code></dd></div>
+            <div class="rfs-kv-row"><dt>Offline guarantee</dt><dd><code>--dry-run</code> only</dd></div>
+          </dl>
+        </article>
+
+        <article class="rfs-card invariant-card">
+          <span class="rfs-badge b-ok"><span class="k">[03]</span> MASKING &amp; EXIT CODES</span>
+          <h3 class="card-title">Secret redaction, atomic JSON, and scripting exits</h3>
+          <p class="card-copy"><code>--mask-creds</code> replaces complete passwords and NT hashes with <code>***</code> in terminal and JSON output and suppresses <code>--commands</code>. Debug output always redacts. <code>NO_COLOR</code> and <code>TERM=dumb</code> strip ANSI while keeping ASCII tags.</p>
+          <dl class="rfs-kv">
+            <div class="rfs-kv-row"><dt>Completed run</dt><dd>Exit <code>0</code></dd></div>
+            <div class="rfs-kv-row"><dt>Error / --fail-on-error</dt><dd>Exit <code>1</code></dd></div>
+            <div class="rfs-kv-row"><dt>Invalid usage / input</dt><dd>Exit <code>2</code></dd></div>
+          </dl>
+        </article>
+      </div>
+    </section>
+
+    <!-- Section 4: Install + Tested / Limitations Band -->
+    <section class="page-section install-band" id="install" aria-labelledby="install-h">
+      <div class="install-grid">
+        <div class="install-col">
+          <div class="section-title-group">
+            <span class="section-kicker">LOCAL-FIRST INSTALL</span>
+            <h2 id="install-h">Install with pipx</h2>
+          </div>
+          <p class="section-intro">Requires Python 3.10+. System binaries (<code>nmap</code>, <code>nxc</code>, <code>xfreerdp3</code>/<code>xfreerdp</code>, <code>ipmitool</code>, <code>evil-winrm</code>) remain separate system prerequisites on <code>PATH</code>.</p>
+          <div class="rfs-code-card">
+            <div class="rfs-code-head">
+              <span class="rfs-badge b-steel"><span class="k">[shell]</span> pipx install</span>
+              <button type="button" class="rfs-btn rfs-btn-sm rfs-btn-outline copy-btn" data-copy-target="install-cmd">
+                <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-copy"></use></svg>
+                <span>Copy</span>
+              </button>
+            </div>
+            <pre class="rfs-code-block"><code id="install-cmd"><span class="rfs-tok-fn">git</span> clone <span class="rfs-tok-str">https://github.com/Real-Fruit-Snacks/cred-spray.git</span>
+<span class="rfs-tok-fn">cd</span> cred-spray
+<span class="rfs-tok-fn">pipx</span> install .
+<span class="rfs-tok-fn">cred-spray</span> <span class="rfs-tok-kw">--version</span>
+<span class="rfs-tok-fn">cred-spray</span> <span class="rfs-tok-kw">--list-modules</span></code></pre>
+          </div>
+        </div>
+
+        <div class="verify-col" id="tested" aria-labelledby="tested-h">
+          <div class="section-title-group">
+            <span class="section-kicker">VERIFICATION BOUNDARY</span>
+            <h2 id="tested-h">Tested on &amp; limitations</h2>
+          </div>
+          <div class="verify-split">
+            <div class="rfs-card verify-card">
+              <span class="rfs-badge b-ok"><span class="k">[ok]</span> TESTED SUITE</span>
+              <ul class="fact-list">
+                <li><strong>Windows · Python 3.12:</strong> 49 pytest tests passed with <code>-W error</code> covering parsing, planning, dry-run isolation, budgets, masking, JSON schema, command quoting, local HTTP, and protocol outcomes.</li>
+                <li><strong>Quality gates:</strong> Ruff lint and formatting checks passed; CI checks Windows and Ubuntu on Python 3.10 and 3.12.</li>
+                <li><strong>Verification gap:</strong> Protocol tests use mocks and local fixtures. No live credential spray, domain controller, or service fleet was tested.</li>
+                <li><strong>Cassandra on Windows Python 3.12:</strong> Reported unavailable by discovery (no libev or removed <code>asyncore</code> event loop) rather than crashing.</li>
+              </ul>
+            </div>
+
+            <div class="rfs-card verify-card is-limits" id="issues">
+              <span class="rfs-badge b-fail"><span class="k">[!]</span> KNOWN LIMITATIONS</span>
+              <ul class="fact-list">
+                <li><strong>Not a lockout guarantee:</strong> <code>--fail-limit</code> counts recognized <code>FAILURE</code> responses only; lockout matching is backend-dependent and in-flight attempts may finish.</li>
+                <li><strong>TLS &amp; host keys:</strong> SSH host keys require <code>--ssh-known-hosts</code>; FreeRDP auth-only checks use <code>/cert:ignore</code>.</li>
+                <li><strong>SNMP ambiguity:</strong> No-response returns <code>TIMEOUT</code>, not proof that a community string or USM identity was rejected.</li>
+                <li><strong>Sensitive artifacts:</strong> JSON reports and <code>.cred-spray/scans/</code> Nmap caches still carry host, service, and username metadata even when secrets are masked.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="wrap site-footer">
     <p>MIT. For authorized security testing with explicit written permission only.</p>
-    <p><a href="https://github.com/Real-Fruit-Snacks/cred-spray">Source</a> · <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/USAGE.md">Usage</a> · <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/CHANGELOG.md">Changelog</a> · <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/SECURITY.md">Security</a> · <a href="https://real-fruit-snacks.github.io/">RFS</a></p>
-</footer>
+    <nav class="footer-links" aria-label="Project links">
+      <a href="https://github.com/Real-Fruit-Snacks/cred-spray">Source</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/USAGE.md">Usage</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/docs/PROTOCOLS.md">Protocols</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/CHANGELOG.md">Changelog</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://github.com/Real-Fruit-Snacks/cred-spray/blob/main/SECURITY.md">Security</a>
+      <span aria-hidden="true">·</span>
+      <a href="https://real-fruit-snacks.github.io/">RFS</a>
+    </nav>
+  </footer>
 </div>
 
-<div id="rfs-toast" class="rfs-toast is-ok" popover="manual" role="status" aria-live="polite"></div>
+<div id="rfs-toast" class="rfs-toast is-ok" popover="manual" role="region" aria-label="Notifications">
+  <span id="rfs-toast-msg" role="status" aria-live="polite"></span>
+  <button type="button" class="rfs-toast-close" popovertarget="rfs-toast" popovertargetaction="hide" aria-label="Dismiss notification">
+    <svg class="rfs-icon rfs-icon-sm" aria-hidden="true"><use href="rfs-icons.svg#rfs-i-close"></use></svg>
+  </button>
+</div>
+
 <script src="script.js"></script>
 </body>
 </html>
