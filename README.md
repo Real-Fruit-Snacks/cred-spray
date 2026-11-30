@@ -27,6 +27,7 @@ cred-spray -t dc01.lab:445:smb -u alice -p 'LabPassword123' --no-scan --dry-run 
 - [Usage & CLI Reference](docs/USAGE.md)
 - [Protocol & Backend Matrix](docs/PROTOCOLS.md)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
+- [Issues](https://github.com/Real-Fruit-Snacks/cred-spray/issues): questions and bug reports
 
 ## License
 
