@@ -10,11 +10,13 @@
   <rect width="64" height="64" rx="14" fill="url(#app-ico-cyc-rise)" opacity=".72" />
   <rect x=".625" y=".625" width="62.75" height="62.75" rx="13.375" fill="none" stroke="#374653" stroke-width="1.25" />
   <g id="app-sym-cred-spray">
-    <path fill="#74B8E8" d="M32 10 49 30Q54 38 48 46Q42 54 32 54Q22 54 16 46Q10 38 15 30Z"/>
-    <path fill="#F5F7F9" d="M32 10 27 32 13 37Q13 33 16 29Z"/>
-    <path fill="#245D85" d="M27 32 35 50 42 51Q31 58 19 49Q13 44 13 37Z"/>
-    <path fill="#F06E2B" d="M32 10 49 30 39 36Z"/>
-    <path fill="#FFAE55" d="M39 36 49 30Q57 42 41 52Z"/>
-    <path fill="#F5F7F9" d="M21 37 26 35 32 47 26 46Z"/>
+    <path fill="#74B8E8" d="M32 10 48 27C50.5 29.7 52 32.6 52 36C52 46 43 54 32 54C21 54 12 46 12 36C12 32.6 13.5 29.7 16 27Z"/>
+    <path fill="#F5F7F9" d="M32 10 25 31 12 36C12 32.6 13.5 29.7 16 27Z"/>
+    <path fill="#245D85" d="M12 36 25 31 32 54C21 54 12 46 12 36Z"/>
+    <path fill="#F06E2B" d="M32 10 48 27C50.5 29.7 52 32.6 52 36L40 39Z"/>
+    <path fill="#B5DDF7" d="M25 31 32 10 40 39Z"/>
+    <path fill="#FFBA68" d="M48 27 40 39 52 36C52 32.6 50.5 29.7 48 27Z"/>
+    <path fill="#FF9254" d="M40 39 52 36C52 46 43 54 32 54Z"/>
+    <path fill="#F5F7F9" d="M18 37 23 35 27 47Q20 45 18 37Z"/>
   </g>
 </svg>
