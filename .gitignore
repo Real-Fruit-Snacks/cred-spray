@@ -10,3 +10,7 @@ dist/
 .cred-spray/
 .coverage
 htmlcov/
+
+# Local maintainer instructions
+AGENTS.md
+AGENTS.override.md

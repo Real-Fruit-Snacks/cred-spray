@@ -4,7 +4,7 @@ Bounded, protocol-aware credential spraying
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img alt="cred-spray: targets and credentials flow through bounded execution into structured outcomes" src="docs/assets/cover-light.svg" width="100%">
+  <img src="docs/assets/cover-light.svg" alt="Cred Spray. A faceted drop of water reflects the orange sun above an alpine lake." width="100%">
 </picture>
 
 ```bash
@@ -28,6 +28,12 @@ cred-spray -t dc01.lab:445:smb -u alice -p 'LabPassword123' --no-scan --dry-run 
 - [Protocol & Backend Matrix](docs/PROTOCOLS.md)
 - [Changelog](CHANGELOG.md) · [Contributing](CONTRIBUTING.md) · [Security](SECURITY.md)
 - [Issues](https://github.com/Real-Fruit-Snacks/cred-spray/issues): questions and bug reports
+
+## Reporting an issue
+
+Keep personal details and private system names out of public reports.
+Check screenshots for account details before sharing them.
+Use the [security policy](SECURITY.md) for sensitive reports.
 
 ## License
 
