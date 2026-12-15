@@ -4,7 +4,7 @@ Bounded, protocol-aware credential spraying
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="docs/assets/cover-dark.svg">
-  <img src="docs/assets/cover-light.svg" alt="Cred Spray. A faceted drop of water reflects the orange sun above an alpine lake." width="100%">
+  <img src="docs/assets/cover-light.svg" alt="Cred Spray. A glassy drop holds a mountain sunrise above rings of blue and amber water." width="100%">
 </picture>
 
 ```bash
